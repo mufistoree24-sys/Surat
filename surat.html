@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>🌌 Surat untuk Bu Elva</title>
+  <style>
+    /* ----- RESET & GLOBAL ----- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+    body {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      background: #0a081a;
+      color: #efe6d7;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      position: relative;
+      background: radial-gradient(ellipse at 20% 30%, #0f0c29, #1a153a 60%, #0a081a);
+    }
+    #app {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+    /* ----- STARFIELD ----- */
+    #starfield {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: white;
+      box-shadow: 0 0 6px 2px rgba(255, 240, 200, 0.4);
+      animation: twinkle var(--dur, 3s) ease-in-out infinite alternate;
+    }
+    @keyframes twinkle {
+      0% { opacity: 0.15; transform: scale(0.7); }
+      100% { opacity: 1; transform: scale(1.2); }
+    }
+    /* ----- NEBULA & PLANET BACKGROUND ----- */
+    #nebula {
+      position: absolute;
+      width: 100%; height: 100%;
+      top: 0; left: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 70% 20%, rgba(90, 40, 130, 0.25) 0%, transparent 50%),
+                  radial-gradient(circle at 20% 80%, rgba(30, 60, 140, 0.3) 0%, transparent 50%);
+      filter: blur(30px);
+      opacity: 0.7;
+      animation: nebulaPulse 10s ease-in-out infinite alternate;
+    }
+    @keyframes nebulaPulse {
+      0% { opacity: 0.5; transform: scale(1); }
+      100% { opacity: 0.9; transform: scale(1.05); }
+    }
+    #planet-bg {
+      position: absolute;
+      width: 250px; height: 250px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #6a5a3a, #2a1f1a);
+      box-shadow: 0 0 80px rgba(180, 130, 70, 0.25);
+      top: 10%; right: 5%;
+      z-index: 0;
+      opacity: 0.25;
+      filter: blur(12px);
+      animation: planetDrift 20s ease-in-out infinite alternate;
+    }
+    @keyframes planetDrift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-30px, 20px) scale(1.1); }
+    }
+    /* ----- METEOR ----- */
+    .meteor {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: white;
+      border-radius: 50%;
+      box-shadow: 0 0 20px 4px rgba(255, 215, 150, 0.7);
+      z-index: 1;
+      animation: meteorShoot 2.8s linear forwards;
+    }
+    .meteor::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 90px;
+      height: 1.5px;
+      background: linear-gradient(to left, rgba(255, 235, 200, 0.8), transparent);
+      transform: rotate(0deg) translateX(-10px);
+      transform-origin: right;
+    }
+    @keyframes meteorShoot {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      70% { opacity: 1; }
+      100% { transform: translate(-400px, 400px) scale(0.2); opacity: 0; }
+    }
+    /* ----- SLIDES CONTAINER ----- */
+    .slides-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .slide {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.94);
+      transition: opacity 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      text-align: center;
+    }
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+    /* ----- SLIDE 1 : AMPLOP PREMIUM (layout flex vertikal) ----- */
+    #slide1 {
+      justify-content: center;
+      gap: 20px;
+    }
+    .envelope-caption {
+      font-family: 'Georgia', serif;
+      font-weight: 300;
+      font-size: 0.95rem;
+      letter-spacing: 1.5px;
+      color: #c8bda8;
+      text-shadow: 0 0 20px rgba(212, 175, 55, 0.15);
+      max-width: 300px;
+      line-height: 1.6;
+      text-align: center;
+      margin: 0 auto;
+    }
+    .envelope-caption small {
+      display: block;
+      font-size: 0.8rem;
+      opacity: 0.7;
+      margin-top: 4px;
+    }
+    .envelope-wrapper {
+      position: relative;
+      width: 280px;
+      max-width: 75vw;
+      aspect-ratio: 1/0.72;
+      perspective: 900px;
+      cursor: pointer;
+      transition: transform 0.2s;
+      animation: floatEnvelope 4.5s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    @keyframes floatEnvelope {
+      0% { transform: translateY(0) rotate(-0.5deg); }
+      50% { transform: translateY(-12px) rotate(0.5deg); }
+      100% { transform: translateY(0) rotate(-0.5deg); }
+    }
+    .envelope {
+      width: 100%; height: 100%;
+      background: linear-gradient(145deg, #1a1e3a, #0c0e20);
+      border-radius: 20px 20px 14px 14px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.8), 0 0 0 1.5px #b8915c inset, 0 0 0 4px #2a2545 inset, 0 0 40px rgba(212, 175, 55, 0.15);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-style: preserve-3d;
+      overflow: hidden;
+    }
+    .envelope::before {
+      content: '';
+      position: absolute;
+      top: -6px; left: 12%;
+      width: 76%; height: 32px;
+      background: linear-gradient(to bottom, #d4af37, #b8915c);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      opacity: 0.6;
+      border-radius: 6px 6px 0 0;
+      box-shadow: 0 -4px 20px rgba(212, 175, 55, 0.2);
+    }
+    .envelope .flap {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: linear-gradient(145deg, #1a1e3a, #0c0e20);
+      border-radius: 20px 20px 14px 14px;
+      clip-path: polygon(0 0, 100% 0, 50% 55%);
+      transform-origin: top;
+      transition: all 0.7s cubic-bezier(0.34, 1.2, 0.64, 1);
+      z-index: 3;
+      box-shadow: 0 -10px 30px rgba(0,0,0,0.4);
+      border-bottom: 1px solid #b8915c30;
+    }
+    .envelope .flap.open {
+      clip-path: polygon(0 0, 100% 0, 50% 0%);
+      opacity: 0;
+    }
+    .seal {
+      position: absolute;
+      top: 36%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 70px; height: 70px;
+      background: radial-gradient(circle at 30% 30%, #e8c060, #b47d3a);
+      border-radius: 50%;
+      box-shadow: 0 0 40px #d4af37, 0 0 0 3px #7a5c2a inset, 0 8px 20px rgba(0,0,0,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      color: #2f2a1f;
+      z-index: 4;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    .seal.cracked {
+      transform: translate(-50%, -50%) scale(0.8) rotate(15deg);
+      opacity: 0;
+      box-shadow: 0 0 60px #ffbb33;
+    }
+    .seal span { filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
+    .letter-inside {
+      position: absolute;
+      top: 20%; left: 10%;
+      width: 80%; height: 50%;
+      background: #f5efe0;
+      border-radius: 4px;
+      opacity: 0;
+      transform: scale(0.8) translateY(20px);
+      transition: all 0.8s cubic-bezier(0.34, 1.2, 0.64, 1);
+      z-index: 2;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+    }
+    .letter-inside.show {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(212, 175, 55, 0.3);
+      transform: scale(0);
+      animation: rippleAnim 0.8s ease-out forwards;
+      pointer-events: none;
+      z-index: 10;
+    }
+    @keyframes rippleAnim {
+      to { transform: scale(4); opacity: 0; }
+    }
+    /* ----- SLIDE 2 : SURAT ----- */
+    #slide2 {
+      background: rgba(10, 8, 26, 0.7);
+      backdrop-filter: blur(6px);
+    }
+    .letter-card {
+      width: 90%;
+      max-width: 600px;
+      background: linear-gradient(145deg, #faf3e0, #f0e6d0);
+      padding: 32px 28px;
+      border-radius: 24px 8px 24px 8px;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.7), 0 0 0 1px #d4af37 inset;
+      color: #1e1a2a;
+      max-height: 80vh;
+      overflow-y: auto;
+      text-align: left;
+      font-family: 'Georgia', serif;
+      transform: scale(0.95);
+      transition: transform 0.6s;
+    }
+    #slide2.active .letter-card { transform: scale(1); }
+    .letter-card h2 {
+      font-family: 'Georgia', serif;
+      font-weight: 400;
+      font-size: 1.6rem;
+      border-bottom: 1px solid #d4af37;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      color: #2a1f2e;
+      text-align: center;
+    }
+    .letter-content {
+      font-size: 1rem;
+      line-height: 1.8;
+      font-weight: 400;
+      color: #1f1b2a;
+      white-space: pre-wrap;
+    }
+    .letter-content .line {
+      opacity: 0;
+      animation: typeIn 0.12s forwards;
+    }
+    .letter-content .line:nth-child(1) { animation-delay: 0.1s; }
+    .letter-content .line:nth-child(2) { animation-delay: 0.6s; }
+    .letter-content .line:nth-child(3) { animation-delay: 1.1s; }
+    .letter-content .line:nth-child(4) { animation-delay: 1.6s; }
+    .letter-content .line:nth-child(5) { animation-delay: 2.1s; }
+    .letter-content .line:nth-child(6) { animation-delay: 2.6s; }
+    .letter-content .line:nth-child(7) { animation-delay: 3.1s; }
+    .letter-content .line:nth-child(8) { animation-delay: 3.6s; }
+    .letter-content .line:nth-child(9) { animation-delay: 4.1s; }
+    .letter-content .line:nth-child(10) { animation-delay: 4.6s; }
+    .letter-content .line:nth-child(11) { animation-delay: 5.1s; }
+    .letter-content .line:nth-child(12) { animation-delay: 5.6s; }
+    .letter-content .line:nth-child(13) { animation-delay: 6.1s; }
+    .letter-content .line:nth-child(14) { animation-delay: 6.6s; }
+    .letter-content .line:nth-child(15) { animation-delay: 7.1s; }
+    @keyframes typeIn {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .btn {
+      display: inline-block;
+      margin-top: 24px;
+      padding: 14px 40px;
+      background: transparent;
+      border: 1.5px solid #d4af37;
+      color: #d4af37;
+      font-family: 'Georgia', serif;
+      font-weight: 600;
+      letter-spacing: 2px;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: rgba(212, 175, 55, 0.08);
+      backdrop-filter: blur(4px);
+      font-size: 0.95rem;
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.1);
+    }
+    .btn:hover {
+      background: #d4af37;
+      color: #0b0a1a;
+      box-shadow: 0 0 40px rgba(212, 175, 55, 0.3);
+      transform: scale(1.03);
+    }
+    /* ----- SLIDE 3 : GALAKSI MEGAH ----- */
+    #slide3 {
+      background: radial-gradient(ellipse at center, #1f1a3a, #0a081a);
+    }
+    .galaxy-container {
+      position: relative;
+      width: 100%; height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .galaxy-bg {
+      position: absolute;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, #4a2b6a 0%, #1d1a3a 70%, transparent 80%);
+      border-radius: 50%;
+      filter: blur(50px);
+      opacity: 0.35;
+      animation: spinGalaxy 30s linear infinite;
+    }
+    @keyframes spinGalaxy {
+      0% { transform: rotate(0deg) scale(1); }
+      100% { transform: rotate(360deg) scale(1.2); }
+    }
+    .planet-orbit {
+      position: absolute;
+      width: 100%; height: 100%;
+      top: 0; left: 0;
+      pointer-events: none;
+    }
+    .planet {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #b8a07a, #5a4a2e);
+      box-shadow: 0 0 40px rgba(212, 175, 55, 0.25);
+      width: 70px; height: 70px;
+      top: 20%; left: 10%;
+      animation: orbitPlanet 14s linear infinite;
+    }
+    .planet2 {
+      width: 45px; height: 45px;
+      background: radial-gradient(circle at 30% 30%, #8f7b5a, #3d3224);
+      animation-duration: 20s;
+      animation-delay: -5s;
+      top: 60%; left: 70%;
+    }
+    @keyframes orbitPlanet {
+      0% { transform: rotate(0deg) translateX(160px) rotate(0deg); }
+      100% { transform: rotate(360deg) translateX(160px) rotate(-360deg); }
+    }
+    .closing-text {
+      position: relative;
+      z-index: 10;
+      font-family: 'Georgia', serif;
+      font-size: 1.8rem;
+      color: #f5ede0;
+      text-shadow: 0 0 40px rgba(212, 175, 55, 0.4);
+      max-width: 85%;
+      line-height: 1.5;
+      animation: fadeGlow 3s ease-in-out infinite alternate;
+    }
+    .closing-sub {
+      font-size: 1.2rem;
+      font-weight: 300;
+      opacity: 0.8;
+      margin-top: 8px;
+    }
+    @keyframes fadeGlow {
+      0% { opacity: 0.7; text-shadow: 0 0 20px rgba(212, 175, 55, 0.2); }
+      100% { opacity: 1; text-shadow: 0 0 60px rgba(212, 175, 55, 0.6); }
+    }
+    /* ----- RESPONSIVE ----- */
+    @media (max-width: 480px) {
+      .envelope-wrapper { width: 200px; }
+      .envelope-caption { font-size: 0.85rem; max-width: 260px; }
+      .letter-card { padding: 20px 16px; }
+      .letter-content { font-size: 0.9rem; }
+      .closing-text { font-size: 1.2rem; }
+      .closing-sub { font-size: 0.9rem; }
+      .seal { width: 50px; height: 50px; font-size: 22px; }
+      #slide1 { gap: 16px; }
+    }
+    @media (min-width: 768px) {
+      .envelope-wrapper { width: 320px; }
+      .letter-card { padding: 40px 36px; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div id="starfield"></div>
+  <div id="nebula"></div>
+  <div id="planet-bg"></div>
+
+  <div class="slides-container" id="slidesContainer">
+    <!-- SLIDE 1 : AMPLOP -->
+    <div class="slide active" id="slide1">
+      <div class="envelope-caption">
+        Sebuah surat telah menempuh perjalanan sangat jauh...
+      </div>
+      <div class="envelope-wrapper" id="envelopeWrapper">
+        <div class="envelope" id="envelope">
+          <div class="flap" id="flap"></div>
+          <div class="seal" id="seal"><span>☽✧</span></div>
+          <div class="letter-inside" id="letterInside"></div>
+        </div>
+      </div>
+      <div class="envelope-caption">
+        <small>Sentuh amplop untuk membukanya.</small>
+      </div>
+    </div>
+
+    <!-- SLIDE 2 : SURAT -->
+    <div class="slide" id="slide2">
+      <div class="letter-card" id="letterCard">
+        <h2>✧ Untuk Bu Elva ✧</h2>
+        <div class="letter-content" id="letterContent">
+          <div class="line">Assalamu'alaikum warahmatullahi wabarakatuh.</div>
+          <div class="line"></div>
+          <div class="line">Bu Elva yang saya hormati,</div>
+          <div class="line"></div>
+          <div class="line">Terima kasih atas segala ilmu, kesabaran, perhatian, dan bimbingan yang Ibu berikan kepada saya saat duduk di kelas 4. Banyak pelajaran yang masih saya ingat hingga sekarang, bukan hanya pelajaran di dalam buku, tetapi juga tentang sikap, semangat, dan menghargai orang lain.</div>
+          <div class="line"></div>
+          <div class="line">Waktu terus berjalan, namun kebaikan seorang guru akan selalu dikenang oleh muridnya. Saya bersyukur pernah menjadi salah satu murid Ibu.</div>
+          <div class="line"></div>
+          <div class="line">Semoga Allah SWT selalu melimpahkan kesehatan, kebahagiaan, umur yang penuh berkah, serta membalas semua kebaikan Ibu dengan pahala yang berlipat ganda.</div>
+          <div class="line"></div>
+          <div class="line">Terima kasih karena telah menjadi guru yang luar biasa.</div>
+          <div class="line"></div>
+          <div class="line">Wassalamu'alaikum warahmatullahi wabarakatuh.</div>
+        </div>
+        <button class="btn" id="btnContinue">Lanjut</button>
+      </div>
+    </div>
+
+    <!-- SLIDE 3 : PENUTUP -->
+    <div class="slide" id="slide3">
+      <div class="galaxy-container">
+        <div class="galaxy-bg"></div>
+        <div class="planet-orbit">
+          <div class="planet"></div>
+          <div class="planet planet2"></div>
+        </div>
+        <div class="closing-text">
+          "Seorang guru mungkin hanya mengajar beberapa tahun..."
+          <div style="font-size:1.2rem; margin-top:6px;">"...namun ilmu dan kebaikannya dapat menemani murid sepanjang hidup."</div>
+          <div class="closing-sub" style="margin-top:20px; font-size:1.6rem;">Terima kasih, Bu Elva.</div>
+          <button class="btn" id="btnBack" style="margin-top:30px;">🌙 Tutup Surat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    "use strict";
+
+    // ----- STARFIELD -----
+    const starfield = document.getElementById('starfield');
+    const STAR_COUNT = 600;
+    for (let i = 0; i < STAR_COUNT; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      const size = Math.random() * 3 + 1;
+      star.style.width = size + 'px';
+      star.style.height = size + 'px';
+      star.style.left = Math.random() * 100 + '%';
+      star.style.top = Math.random() * 100 + '%';
+      star.style.setProperty('--dur', (Math.random() * 4 + 2) + 's');
+      star.style.animationDelay = (Math.random() * 5) + 's';
+      starfield.appendChild(star);
+    }
+
+    // ----- METEOR -----
+    function spawnMeteor() {
+      const meteor = document.createElement('div');
+      meteor.className = 'meteor';
+      meteor.style.left = (Math.random() * 70 + 10) + '%';
+      meteor.style.top = (Math.random() * 40 + 5) + '%';
+      meteor.style.animationDuration = (Math.random() * 2 + 1.8) + 's';
+      document.getElementById('app').appendChild(meteor);
+      setTimeout(() => meteor.remove(), 3000);
+    }
+    setInterval(spawnMeteor, 7000);
+    setTimeout(spawnMeteor, 500);
+
+    // ----- SLIDE MANAGEMENT -----
+    const slides = document.querySelectorAll('.slide');
+    let currentSlide = 0;
+
+    function goToSlide(index) {
+      slides.forEach((s, i) => s.classList.toggle('active', i === index));
+      currentSlide = index;
+    }
+
+    // ----- SLIDE 1 : AMPLOP INTERAKSI -----
+    const envelopeWrapper = document.getElementById('envelopeWrapper');
+    const flap = document.getElementById('flap');
+    const seal = document.getElementById('seal');
+    const letterInside = document.getElementById('letterInside');
+
+    envelopeWrapper.addEventListener('click', function(e) {
+      // Ripple
+      const rect = this.getBoundingClientRect();
+      const ripple = document.createElement('div');
+      ripple.className = 'ripple';
+      const size = Math.max(rect.width, rect.height) * 0.6;
+      ripple.style.width = ripple.style.height = size + 'px';
+      ripple.style.left = (e.clientX - rect.left - size/2) + 'px';
+      ripple.style.top = (e.clientY - rect.top - size/2) + 'px';
+      this.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 800);
+
+      // Animasi buka amplop
+      seal.classList.add('cracked');
+      setTimeout(() => {
+        flap.classList.add('open');
+        setTimeout(() => {
+          letterInside.classList.add('show');
+          setTimeout(() => {
+            goToSlide(1);
+            // trigger typing ulang
+            document.querySelectorAll('.line').forEach(l => {
+              l.style.animation = 'none';
+              l.offsetHeight;
+              l.style.animation = '';
+            });
+          }, 700);
+        }, 400);
+      }, 400);
+    });
+
+    // ----- SLIDE 2 : LANJUT -----
+    document.getElementById('btnContinue').addEventListener('click', function() {
+      goToSlide(2);
+      setTimeout(spawnMeteor, 300);
+    });
+
+    // ----- SLIDE 3 : KEMBALI -----
+    document.getElementById('btnBack').addEventListener('click', function() {
+      // Animasi balik (surat masuk)
+      seal.classList.remove('cracked');
+      flap.classList.remove('open');
+      letterInside.classList.remove('show');
+      goToSlide(0);
+      setTimeout(() => {
+        seal.style.opacity = '1';
+        seal.style.transform = 'translate(-50%, -50%) scale(1) rotate(0deg)';
+      }, 100);
+    });
+
+    // ----- INIT -----
+    goToSlide(0);
+    console.log('🌌 Surat untuk Bu Elva siap!');
+  })();
+</script>
+</body>
+</html>
